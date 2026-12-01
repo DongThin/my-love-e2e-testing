@@ -1,64 +1,102 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Welcome to Dong Thin website</title>
+    <title>Thin | Gross-to-Net Salary Calculator</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-<h1>Công cụ tính lương Gross sang Net và ngược lại [Chuẩn 2025]</h1>
-<form class ="salary-form">
-    <div class ="input-group">
-        <label for="income">Thu nhập</label>
-        <input type="text" id="income" placeholder="(VND)" class="salary-input"> <br>
+    <!-- Introduction -->
+    <header class="intro">
+        <h1>Hi there, I'm Thin!</h1>
+    
+        <p class="subtitle">
+            Manual QA Tester · Exploring Automation Testing
+        </p>
+    
+        <p class="description">
+            I enjoy finding bugs, exploring new technologies,
+            and learning how things work.
+            I'm currently expanding my skills in Automation Testing
+            and AI-powered tools.
+        </p>
+    
+        <p class="project-intro">
+            This is one of my personal projects — a simple tool
+            to calculate gross and net salaries after taxes
+            and insurance deductions.
+        </p>
+    </header>
+
+    <!-- Salary Calculator -->
+    <form class="salary-form">
+        <div class="input-group">
+            <label for="income">Monthly Salary (VND)</label>
+            <input
+                type="text"
+                id="income"
+                placeholder="Enter your salary"
+                class="salary-input"
+            >
+        </div>
+
+        <div class="button-group">
+            <button id="btnGrossToNet" class="btn-primary" type="button">
+                Gross → Net
+            </button>
+
+            <button disabled type="button" class="btn-primary">
+                Net → Gross
+            </button>
+        </div>
+    </form>
+
+    <!-- Calculation Results -->
+    <table>
+        <caption class="result-caption">Salary Breakdown</caption>
+
+        <thead>
+            <tr>
+                <th scope="col">Gross Salary</th>
+                <th scope="col">Insurance</th>
+                <th scope="col">Personal Income Tax</th>
+                <th scope="col">Net Salary</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td id="gross">0</td>
+                <td id="insurance">0</td>
+                <td id="tax">0</td>
+                <td id="net" class="net-value">0</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Other Tools -->
+    <div class="other-tools">
+        <h4>Other Calculators</h4>
+        <ul>
+            <li>
+                <a href="./social-insurances/oneTimeBenefit.html">
+                    Social Insurance Lump Sum Calculator
+                </a>
+            </li>
+        </ul>
     </div>
 
-    <div class="button-group">
-        <button id="btnGrossToNet" class="btn-primary" type="button">
-            Gross sang Net
-        </button>
-
-        <button disabled="true" class="btn-primary" type="button">
-            Net sang Gross
-        </button>
+    <!-- Footer -->
+    <div class="footer">
+        Made with love by Thin ❤️
     </div>
 
-</form>
-
-<table>
-    <caption style="text-align: left;">Kết quả</caption>
-    <tr>
-
-        <td>Lương Gross</td>
-        <td>Bảo hiểm</td>
-        <td>Thuế TNCN</td>
-        <td>Lương Net</td>
-    </tr>
-
-    <tr>
-        <td id="gross">0</td>
-        <td id="insurance">0</td>
-        <td id="tax">0</td>
-        <td id="net">0</td>
-    </tr>
-</table>
-
-<script type="module" src="./script.js"></script>
-
-<div class="other-tools">
-    <h4>Các công cụ tính toán khác</h4>
-    <ul>
-        <li><a href="./social-insurances/oneTimeBenefit.html">Tính số tiền BHXH một lần</a></li>
-    </ul>
-</div>
-
-<div class="footer">
-    Made with love by Dong Thin
-</div>
+    <script type="module" src="./script.js"></script>
 
 </body>
 </html>
