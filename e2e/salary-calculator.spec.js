@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { testData } from '../src/utils/testdata.js';
+import { SalaryCalculatorPage } from './pages/SalaryCalculatorPage.js';
 
 const { beforeEach, describe } = test;
 
@@ -12,15 +13,16 @@ describe('Salary Calculator - Gross to Net', function () {
     let grossSangNetBtn;
     let taxes;
 
-    beforeEach(async function({ page }) {
+    /**
+     * @type {import('./pages/SalaryCalculatorPage.js').SalaryCalculatorPage}
+     */
+    let salaryPage = null;
 
+    beforeEach(async function ({ page }) {
+
+        salaryPage = new SalaryCalculatorPage();
         await page.goto('https://thin-pham.web.app/');
-        grossInput = page.locator('#income');
-        gross = page.locator('#gross');
-        insurances = page.locator('#insurance');
-        netSalary = page.locator('#net');
-        grossSangNetBtn = page.getByRole('button', { name: 'Gross sang Net' })
-        taxes = page.locator('#tax');
+
     });
 
     test('Display homepage title correctly', async function ({ page }) {
@@ -28,8 +30,10 @@ describe('Salary Calculator - Gross to Net', function () {
     });
 
     for (const c of testData.salaries) {
-        test(`Net salary is calculated correctly for gross = ${c.gross.toLocaleString('vi-VN')} (${c.desc})`, async function({ page }) {
-            await grossInput.fill(c.gross.toString());
+        test(`Net salary is calculated correctly for gross = ${c.gross.toLocaleString('vi-VN')} (${c.desc})`, async function ({ page }) {
+            // await grossInput.fill(c.gross.toString());
+            await salaryPage.enterIncome(c.gross);
+
             await grossSangNetBtn.click();
 
             await expect(gross).toHaveText(c.expected.gross);

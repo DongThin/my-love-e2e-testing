@@ -57,3 +57,26 @@
     - Tên
     - Kiểm tra số phiếu, hợp lệ ngày/bữa không?
     - Đếm tổng suất ăn trong ngày
+---
+Page: Title, incomeInput, incomeLabel, 
+=====
+Đối tượng: 
+- Người chơi: Nhiều lá bài
+    - Hành động: Chia bài, xào bài, đánh bài, nhận bài, chọn bài
+- Bài: 
+    -  Thuộc tính: Tên, loại
+- Lượt chơi: 
+    -   Thuoc tinh:
+        -   Số người chơi/ lượt
+        -   Kết quả: Thắng/ Thua
+====
+Người chơi => 4 thằng ABCD
+random nguoi chia bai => người n
+
+n.chiaBai() > return những lá bài
+A.nhanBai(n.chiaBai())
+A.danhBai() > return những lá bà
+
+xaoBai()
+
+
