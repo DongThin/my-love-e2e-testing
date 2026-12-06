@@ -1,70 +1,107 @@
 name: Playwright Tests
+
 on:
   push:
-    branches: [ master ]
+    branches: [master]
   pull_request:
-    branches: [ master ]
+    branches: [master]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: playwright-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
-    timeout-minutes: 60
+    timeout-minutes: 20
     runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
-      with:
-        node-version: lts/*
-    - name: Install dependencies
-      run: npm ci
-    - name: Get installed Playwright version
-      id: playwright-version
-      run: echo "PLAYWRIGHT_VERSION=$(node -e "console.log(require('./package-lock.json').packages['node_modules/@playwright/test'].version)")" >> $GITHUB_OUTPUT
-    - name: Cache Playwright browsers
-      uses: actions/cache@v4
-      id: playwright-cache
-      with:
-        path: |
-          ~/.cache/playwright
-        key: ${{ runner.os }}-playwright-${{ steps.playwright-version.outputs.PLAYWRIGHT_VERSION }}
-    - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
-      if: steps.playwright-cache.outputs.cache-hit != 'true'
-    
-    - name: Run Playwright tests
-      run: npm run e2e:prod
-    
-    - name: Comment Test Results
-      uses: actions/github-script@v6
-      if: always() && github.event_name == 'pull_request'
-      with:
-        script: |
-          const fs = require('fs');
-          try {
-            const results = JSON.parse(fs.readFileSync('./test-results/.last-run.json'));
-            const status = results.status === 'passed' ? '✅ PASSED' : '❌ FAILED';
-            const failedCount = results.failedTests?.length || 0;
-            
-            const message = `## 🎭 Playwright Test Results
-            
-          **Status:** ${status}
-          ${failedCount > 0 ? `**Failed Tests:** ${failedCount}` : ''}
+      - uses: actions/checkout@v7
 
-          📊 [View Full Report](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})`;
-            
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "lts/*"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Playwright tests
+        id: playwright
+        env:
+          CI: true
+          FRONTEND_URL: http://127.0.0.1:4173
+        run: npm run e2e
+
+      - name: Upload Playwright report
+        id: upload-report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ github.run_attempt }}
+          path: playwright-report/
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Add report to job summary
+        if: ${{ !cancelled() }}
+        env:
+          ARTIFACT_URL: ${{ steps.upload-report.outputs.artifact-url }}
+          TEST_OUTCOME: ${{ steps.playwright.outcome }}
+        run: |
+          {
+            echo "## Playwright results"
+            echo
+            echo "**Status:** $TEST_OUTCOME"
+            echo
+            echo "[Download the HTML report]($ARTIFACT_URL)"
+            echo
+            echo "Unzip the artifact and open \`playwright-report/index.html\` locally."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Add report link to pull request
+        if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: actions/github-script@v8
+        env:
+          ARTIFACT_URL: ${{ steps.upload-report.outputs.artifact-url }}
+          TEST_OUTCOME: ${{ steps.playwright.outcome }}
+        with:
+          script: |
+            const marker = '<!-- playwright-report -->';
+            const outcome = process.env.TEST_OUTCOME;
+            const status = outcome === 'success' ? 'Passed' : 'Failed';
+            const artifactUrl = process.env.ARTIFACT_URL;
+            const body = `${marker}
+            ## Playwright test results
+
+            **Status:** ${status}
+
+            [Download the HTML report](${artifactUrl})
+
+            Unzip the artifact and open \`playwright-report/index.html\` locally.`;
+
+            const { data: comments } = await github.rest.issues.listComments({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              body: message
+              issue_number: context.issue.number,
+              per_page: 100,
             });
-          } catch (error) {
-            console.log('Could not read test results');
-          }
-    
-    - uses: actions/upload-artifact@v4
-      if: ${{ !cancelled() }}
-      with:
-        name: playwright-report
-        path: playwright-report/
-        retention-days: 1
+            const previous = comments.find(comment =>
+              comment.user?.type === 'Bot' && comment.body?.includes(marker)
+            );
+
+            const comment = {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body,
+            };
+            if (previous) {
+              await github.rest.issues.updateComment({ ...comment, comment_id: previous.id });
+            } else {
+              await github.rest.issues.createComment({ ...comment, issue_number: context.issue.number });
+            }

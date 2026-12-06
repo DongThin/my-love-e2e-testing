@@ -8,7 +8,7 @@ export class SalaryCalculatorPage {
 
         // Locators
         this.incomeInput = page.locator('#income');
-        this.grossToNetButton = page.getByRole('button', { name: 'Gross sang Net' })
+        this.grossToNetButton = page.getByRole('button', { name: 'Gross → Net' });
         // this.netToGrossButton = 'button:text("Net sang Gross")';
         this.grossResult = page.locator('#gross');
         this.insuranceResult = page.locator('#insurance');
@@ -28,11 +28,11 @@ export class SalaryCalculatorPage {
     }
 
     async clickGrossToNetButton() {
-        await this.page.click(this.grossToNetButton);
+        await this.grossToNetButton.click();
     }
 
     async clickNetToGrossButton() {
-        await this.page.click(this.netToGrossButton);
+        await this.netToGrossButton.click();
     }
 
     // Getters

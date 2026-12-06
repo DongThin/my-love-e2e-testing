@@ -6,3 +6,5 @@ coverage/
 .specstory
 playwright-report/
 test-results/
+.agents/
+.claude/
